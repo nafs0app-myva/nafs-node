@@ -196,6 +196,7 @@ App setup may instead send:
 | PATCH | `/admin/panel/exercises/:id` | Admin: update metadata / active flag |
 | DELETE | `/admin/panel/exercises/:id` | Admin: permanently delete exercise (+ plan rows, completions, uploads) |
 | POST | `/admin/panel/exercises/:id/media` | Admin: multipart `file` + `kind=video\|audio\|thumbnail` (video ≤200 MB) |
+| POST | `/admin/panel/consultants` | Admin: create consultant (JSON **or** multipart). Optional files: `avatar` (photo), `cv`, `certifications` (up to 5). Documents stored like therapist credentials. |
 | GET/PUT | `/privacy/consents` |
 | GET/POST | `/privacy/media` | List is `purpose=recording` only (journal uploads excluded) |
 | POST | `/privacy/media/upload` | Multipart `file` (+ optional `thumbnail`); `media_type` audio\|photo\|video; `purpose` recording\|journal. Limits: photo 10 MB, audio 25 MB, video 100 MB. Disk storage + Range/206 on file GET. Returns `thumbnail_url` when a thumb is provided. |

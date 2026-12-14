@@ -89,7 +89,7 @@ router.post(
   '/admin/panel/consultants',
   authenticate,
   requireRole('admin'),
-  validate(adminPanel.createConsultantSchema),
+  // Multipart (photo / certifications / CV) or JSON — validated inside the handler
   adminPanel.createConsultant
 );
 router.get('/admin/panel/applications', authenticate, requireRole('admin'), adminPanel.listApplications);

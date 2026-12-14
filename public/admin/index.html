@@ -833,6 +833,21 @@
                 <label for="c-bio">Bio</label>
                 <textarea id="c-bio" name="bio" rows="3"></textarea>
               </div>
+              <div>
+                <label for="c-avatar">Consultant photo</label>
+                <input id="c-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" />
+                <p class="muted" style="margin:0.35rem 0 0;font-size:0.82rem">JPG / PNG / WebP · max 3&nbsp;MB</p>
+              </div>
+              <div>
+                <label for="c-cv">CV</label>
+                <input id="c-cv" name="cv" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                <p class="muted" style="margin:0.35rem 0 0;font-size:0.82rem">PDF or image · max 5&nbsp;MB</p>
+              </div>
+              <div class="full">
+                <label for="c-certs">Certifications</label>
+                <input id="c-certs" name="certifications" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple />
+                <p class="muted" style="margin:0.35rem 0 0;font-size:0.82rem">Up to 5 files · PDF / JPG / PNG / WebP · max 5&nbsp;MB each</p>
+              </div>
               <div class="full">
                 <button class="btn" type="submit" id="c-submit">Create consultant</button>
               </div>
@@ -843,21 +858,28 @@
           e.preventDefault();
           const btn = $('#c-submit');
           btn.disabled = true;
-          const body = {
-            full_name: $('#c-name').value.trim(),
-            email: $('#c-email').value.trim(),
-            phone: $('#c-phone').value.trim() || null,
-            password: $('#c-pass').value,
-            city: $('#c-city').value.trim() || null,
-            country: $('#c-country').value.trim() || null,
-            years_experience: Number($('#c-years').value) || 0,
-            session_fee_default: $('#c-fee').value === '' ? null : Number($('#c-fee').value),
-            gender: $('#c-gender').value,
-            locale: $('#c-locale').value,
-            bio: $('#c-bio').value.trim() || null,
-          };
+          const fd = new FormData();
+          fd.append('full_name', $('#c-name').value.trim());
+          fd.append('email', $('#c-email').value.trim());
+          fd.append('phone', $('#c-phone').value.trim());
+          fd.append('password', $('#c-pass').value);
+          fd.append('city', $('#c-city').value.trim());
+          fd.append('country', $('#c-country').value.trim());
+          fd.append('years_experience', $('#c-years').value || '0');
+          if ($('#c-fee').value !== '') fd.append('session_fee_default', $('#c-fee').value);
+          fd.append('gender', $('#c-gender').value);
+          fd.append('locale', $('#c-locale').value);
+          fd.append('bio', $('#c-bio').value.trim());
+
+          const avatar = $('#c-avatar').files?.[0];
+          const cv = $('#c-cv').files?.[0];
+          const certs = Array.from($('#c-certs').files || []).slice(0, 5);
+          if (avatar) fd.append('avatar', avatar);
+          if (cv) fd.append('cv', cv);
+          certs.forEach((f) => fd.append('certifications', f));
+
           try {
-            await api('/admin/panel/consultants', { method: 'POST', body: JSON.stringify(body) });
+            await apiForm('/admin/panel/consultants', fd);
             toast('Consultant created');
             e.target.reset();
             $('#c-country').value = 'UAE';

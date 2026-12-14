@@ -1,10 +1,12 @@
 const bcrypt = require('bcryptjs');
 const Joi = require('joi');
+const multer = require('multer');
 const { query, withTransaction } = require('../config/db');
 const { ok, fail } = require('../utils/response');
 const asyncHandler = require('../utils/asyncHandler');
 const { invalidateUser } = require('../middleware/auth');
 const { normalisePhone } = require('../utils/phone');
+const env = require('../config/env');
 
 const createUserSchema = Joi.object({
   email: Joi.string().email().required(),
@@ -310,74 +312,275 @@ const createUser = asyncHandler(async (req, res) => {
   return ok(res, { user: publicAdminUser(row) }, 'User created', 201);
 });
 
-const createConsultant = asyncHandler(async (req, res) => {
-  const p = req.body;
-  const existing = await query(`SELECT id FROM users WHERE email = :email`, { email: p.email });
-  if (existing.length) return fail(res, 'Email already registered', 409);
+const AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const DOC_MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 
-  let phone = null;
-  if (p.phone) {
-    phone = normalisePhone(p.phone) || p.phone;
-    if ((await query(`SELECT id FROM users WHERE phone = :phone`, { phone })).length) {
-      return fail(res, 'Phone number already registered', 409);
-    }
+const consultantUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024, files: 8 },
+}).fields([
+  { name: 'avatar', maxCount: 1 },
+  { name: 'certifications', maxCount: 5 },
+  { name: 'cv', maxCount: 1 },
+]);
+
+function appBaseUrl(req) {
+  if (/^https?:\/\/(127\.0\.0\.1|localhost)/.test(env.app.url)) {
+    return `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`;
   }
+  return env.app.url.replace(/\/$/, '');
+}
 
-  const password_hash = await bcrypt.hash(p.password, 10);
-  const userId = await withTransaction(async (conn) => {
-    const [insert] = await conn.execute(
-      `INSERT INTO users (email, phone, password_hash, full_name, role, locale, is_verified, is_active)
-       VALUES (?, ?, ?, ?, 'therapist', ?, 1, 1)`,
-      [p.email, phone, password_hash, p.full_name, p.locale || 'en']
+function coerceConsultantBody(raw = {}) {
+  const years = raw.years_experience;
+  const fee = raw.session_fee_default;
+  return {
+    email: raw.email,
+    password: raw.password,
+    full_name: raw.full_name,
+    phone: raw.phone || null,
+    locale: raw.locale || 'en',
+    city: raw.city || null,
+    country: raw.country || null,
+    bio: raw.bio || null,
+    years_experience:
+      years === '' || years == null ? 0 : Number(years),
+    session_fee_default:
+      fee === '' || fee == null ? null : Number(fee),
+    gender: raw.gender || 'unspecified',
+  };
+}
+
+async function saveAvatarForUser(userId, file, req) {
+  if (!AVATAR_MIMES.has(file.mimetype)) {
+    const err = new Error('Photo must be a JPG, PNG or WebP image');
+    err.status = 422;
+    throw err;
+  }
+  await query(
+    `INSERT INTO user_avatars (user_id, mime, data) VALUES (:id, :mime, :data)
+     ON DUPLICATE KEY UPDATE mime = VALUES(mime), data = VALUES(data)`,
+    { id: userId, mime: file.mimetype, data: file.buffer }
+  );
+  const url = `${appBaseUrl(req)}/api/v1/profile/avatar/${userId}?v=${Date.now()}`;
+  await query(`UPDATE users SET avatar_url = :url WHERE id = :id`, { url, id: userId });
+  return url;
+}
+
+async function attachCredentialDocument({ therapistId, ownerType, ownerId, file }) {
+  if (!DOC_MIMES.has(file.mimetype)) {
+    const err = new Error('Documents must be PDF, JPG, PNG or WebP');
+    err.status = 422;
+    throw err;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    const err = new Error('Each document must be 5 MB or smaller');
+    err.status = 422;
+    throw err;
+  }
+  await query(
+    `INSERT INTO credential_documents (therapist_id, owner_type, owner_id, filename, mime, data)
+     VALUES (:uid, :owner, :id, :filename, :mime, :data)
+     ON DUPLICATE KEY UPDATE filename = VALUES(filename), mime = VALUES(mime), data = VALUES(data)`,
+    {
+      uid: therapistId,
+      owner: ownerType,
+      id: ownerId,
+      filename: String(file.originalname || 'document').slice(0, 190),
+      mime: file.mimetype,
+      data: file.buffer,
+    }
+  );
+  const [doc] = await query(
+    `SELECT id FROM credential_documents WHERE owner_type = :o AND owner_id = :id`,
+    { o: ownerType, id: ownerId }
+  );
+  const url = `${env.app.url.replace(/\/$/, '')}/api/v1/credentials/documents/${doc.id}`;
+  const table = ownerType === 'license' ? 'therapist_licenses' : 'therapist_degrees';
+  await query(`UPDATE ${table} SET document_url = :url WHERE id = :id`, { url, id: ownerId });
+  return url;
+}
+
+/**
+ * POST /admin/panel/consultants
+ * JSON body OR multipart/form-data with optional avatar / certifications[] / cv.
+ */
+const createConsultant = (req, res, next) => {
+  const run = asyncHandler(async (req2, res2) => {
+    const { error, value } = createConsultantSchema.validate(coerceConsultantBody(req2.body), {
+      abortEarly: false,
+      stripUnknown: true,
+    });
+    if (error) {
+      return fail(
+        res2,
+        'Validation failed',
+        422,
+        error.details.map((d) => ({ field: d.path.join('.'), message: d.message }))
+      );
+    }
+    const p = value;
+    const files = req2.files || {};
+    const avatarFile = files.avatar?.[0] || null;
+    const certFiles = files.certifications || [];
+    const cvFile = files.cv?.[0] || null;
+
+    if (avatarFile && avatarFile.size > 3 * 1024 * 1024) {
+      return fail(res2, 'Photo must be 3 MB or smaller', 422);
+    }
+
+    const existing = await query(`SELECT id FROM users WHERE email = :email`, { email: p.email });
+    if (existing.length) return fail(res2, 'Email already registered', 409);
+
+    let phone = null;
+    if (p.phone) {
+      phone = normalisePhone(p.phone) || p.phone;
+      if ((await query(`SELECT id FROM users WHERE phone = :phone`, { phone })).length) {
+        return fail(res2, 'Phone number already registered', 409);
+      }
+    }
+
+    const password_hash = await bcrypt.hash(p.password, 10);
+    const userId = await withTransaction(async (conn) => {
+      const [insert] = await conn.execute(
+        `INSERT INTO users (email, phone, password_hash, full_name, role, locale, is_verified, is_active)
+         VALUES (?, ?, ?, ?, 'therapist', ?, 1, 1)`,
+        [p.email, phone, password_hash, p.full_name, p.locale || 'en']
+      );
+      const id = insert.insertId;
+      await conn.execute(
+        `INSERT INTO therapist_profiles
+          (user_id, gender, bio, years_experience, city, country, session_fee_default)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          p.gender || 'unspecified',
+          p.bio || null,
+          p.years_experience || 0,
+          p.city || null,
+          p.country || null,
+          p.session_fee_default != null ? p.session_fee_default : null,
+        ]
+      );
+      await conn.execute(
+        `INSERT INTO therapist_applications
+          (user_id, status, step, submitted_at, reviewed_at, reviewed_by, identity_payload, experience_payload)
+         VALUES (?, 'approved', 'submitted', NOW(), NOW(), ?, ?, ?)`,
+        [
+          id,
+          req2.user.id,
+          JSON.stringify({ full_name: p.full_name, phone }),
+          JSON.stringify({ years_experience: p.years_experience || 0, bio: p.bio || null }),
+        ]
+      );
+      await conn.execute(`INSERT INTO wallets (user_id, balance, currency) VALUES (?, 0, 'SAR')`, [id]);
+      await conn.execute(
+        `INSERT INTO user_onboarding (user_id, role, completed, completed_at) VALUES (?, 'therapist', 1, NOW())`,
+        [id]
+      );
+      await conn.execute(
+        `INSERT INTO notification_preferences (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id = user_id`,
+        [id]
+      );
+      return id;
+    });
+
+    let avatar_url = null;
+    const documents = { certifications: [], cv: null };
+
+    try {
+      if (avatarFile) {
+        avatar_url = await saveAvatarForUser(userId, avatarFile, req2);
+      }
+
+      for (let i = 0; i < certFiles.length; i += 1) {
+        const file = certFiles[i];
+        const licenseNumber = `ADMIN-CERT-${userId}-${i + 1}`;
+        const result = await query(
+          `INSERT INTO therapist_licenses (therapist_id, license_number, issuer, expiry_date)
+           VALUES (:uid, :num, :issuer, NULL)`,
+          {
+            uid: userId,
+            num: licenseNumber,
+            issuer: file.originalname ? String(file.originalname).slice(0, 160) : 'Admin upload',
+          }
+        );
+        const url = await attachCredentialDocument({
+          therapistId: userId,
+          ownerType: 'license',
+          ownerId: result.insertId,
+          file,
+        });
+        documents.certifications.push({
+          id: result.insertId,
+          license_number: licenseNumber,
+          document_url: url,
+          filename: file.originalname,
+        });
+      }
+
+      if (cvFile) {
+        const result = await query(
+          `INSERT INTO therapist_degrees (therapist_id, degree_title, institution, year_awarded)
+           VALUES (:uid, 'CV', :inst, NULL)`,
+          {
+            uid: userId,
+            inst: cvFile.originalname ? String(cvFile.originalname).slice(0, 160) : 'Curriculum Vitae',
+          }
+        );
+        const url = await attachCredentialDocument({
+          therapistId: userId,
+          ownerType: 'degree',
+          ownerId: result.insertId,
+          file: cvFile,
+        });
+        documents.cv = {
+          id: result.insertId,
+          document_url: url,
+          filename: cvFile.originalname,
+        };
+      }
+    } catch (err) {
+      if (err.status) return fail(res2, err.message, err.status);
+      throw err;
+    }
+
+    const [row] = await query(
+      `SELECT u.*, a.status AS application_status, tp.city, tp.session_fee_default
+       FROM users u
+       LEFT JOIN therapist_applications a ON a.user_id = u.id
+       LEFT JOIN therapist_profiles tp ON tp.user_id = u.id
+       WHERE u.id = :id`,
+      { id: userId }
     );
-    const id = insert.insertId;
-    await conn.execute(
-      `INSERT INTO therapist_profiles
-        (user_id, gender, bio, years_experience, city, country, session_fee_default)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        p.gender || 'unspecified',
-        p.bio || null,
-        p.years_experience || 0,
-        p.city || null,
-        p.country || null,
-        p.session_fee_default != null ? p.session_fee_default : null,
-      ]
+    return ok(
+      res2,
+      {
+        consultant: { ...publicAdminUser(row), avatar_url: avatar_url || row.avatar_url },
+        documents,
+      },
+      'Consultant added',
+      201
     );
-    await conn.execute(
-      `INSERT INTO therapist_applications
-        (user_id, status, step, submitted_at, reviewed_at, reviewed_by, identity_payload, experience_payload)
-       VALUES (?, 'approved', 'submitted', NOW(), NOW(), ?, ?, ?)`,
-      [
-        id,
-        req.user.id,
-        JSON.stringify({ full_name: p.full_name, phone }),
-        JSON.stringify({ years_experience: p.years_experience || 0, bio: p.bio || null }),
-      ]
-    );
-    await conn.execute(`INSERT INTO wallets (user_id, balance, currency) VALUES (?, 0, 'SAR')`, [id]);
-    await conn.execute(
-      `INSERT INTO user_onboarding (user_id, role, completed, completed_at) VALUES (?, 'therapist', 1, NOW())`,
-      [id]
-    );
-    await conn.execute(
-      `INSERT INTO notification_preferences (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id = user_id`,
-      [id]
-    );
-    return id;
   });
 
-  const [row] = await query(
-    `SELECT u.*, a.status AS application_status, tp.city, tp.session_fee_default
-     FROM users u
-     LEFT JOIN therapist_applications a ON a.user_id = u.id
-     LEFT JOIN therapist_profiles tp ON tp.user_id = u.id
-     WHERE u.id = :id`,
-    { id: userId }
-  );
-  return ok(res, { consultant: publicAdminUser(row) }, 'Consultant added', 201);
-});
+  const ct = String(req.headers['content-type'] || '');
+  if (ct.includes('multipart/form-data')) {
+    return consultantUpload(req, res, (err) => {
+      if (err) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return fail(res, 'A file exceeds the 8 MB upload limit', 422);
+        }
+        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+          return fail(res, 'Too many files or unexpected field name', 422);
+        }
+        return next(err);
+      }
+      return run(req, res, next);
+    });
+  }
+  return run(req, res, next);
+};
 
 const updateUser = asyncHandler(async (req, res) => {
   const id = Number(req.params.id);
