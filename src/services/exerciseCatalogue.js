@@ -573,6 +573,48 @@ async function createExercise(payload) {
   return findExercise(id);
 }
 
+async function removeUploadDir(exerciseId) {
+  const fs = require('fs');
+  for (const root of [UPLOAD_ROOT, LEGACY_UPLOAD_ROOT]) {
+    const dir = path.join(root, String(exerciseId));
+    try {
+      await fsp.rm(dir, { recursive: true, force: true });
+    } catch {
+      /* ignore missing dirs */
+    }
+    // Also drop any leftover files if rm unsupported on older Node
+    if (fs.existsSync(dir)) {
+      try {
+        const files = await fsp.readdir(dir);
+        await Promise.all(files.map((f) => fsp.unlink(path.join(dir, f)).catch(() => {})));
+        await fsp.rmdir(dir).catch(() => {});
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+}
+
+/**
+ * Permanently delete an exercise from the catalogue, user plans, completions, and uploads.
+ */
+async function deleteExercise(id) {
+  const exerciseId = String(id || '').trim();
+  const existing = await findExercise(exerciseId);
+  if (!existing) {
+    const err = new Error('Exercise not found');
+    err.status = 404;
+    throw err;
+  }
+
+  await query(`DELETE FROM user_exercise_plan WHERE exercise_id = :id`, { id: exerciseId });
+  await query(`DELETE FROM exercise_completions WHERE exercise_id = :id`, { id: exerciseId });
+  await query(`DELETE FROM exercises WHERE id = :id`, { id: exerciseId });
+  await removeUploadDir(exerciseId);
+  invalidateCatalogue();
+  return { id: exerciseId };
+}
+
 module.exports = {
   STATIC_EXERCISES,
   UPLOAD_ROOT,
@@ -586,6 +628,7 @@ module.exports = {
   updateExercise,
   saveExerciseMedia,
   createExercise,
+  deleteExercise,
   invalidateCatalogue,
   refreshCache,
   resolveUploadFile,

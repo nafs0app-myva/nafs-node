@@ -194,6 +194,7 @@ App setup may instead send:
 | GET | `/admin/panel/exercises` | Admin: list catalogue (incl. inactive) |
 | POST | `/admin/panel/exercises` | Admin: create exercise `{ id, title, type, … }` |
 | PATCH | `/admin/panel/exercises/:id` | Admin: update metadata / active flag |
+| DELETE | `/admin/panel/exercises/:id` | Admin: permanently delete exercise (+ plan rows, completions, uploads) |
 | POST | `/admin/panel/exercises/:id/media` | Admin: multipart `file` + `kind=video\|audio\|thumbnail` (video ≤200 MB) |
 | GET/PUT | `/privacy/consents` |
 | GET/POST | `/privacy/media` | List is `purpose=recording` only (journal uploads excluded) |

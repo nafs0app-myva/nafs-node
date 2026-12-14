@@ -108,6 +108,12 @@ router.patch(
   validate(exercises.updateExerciseSchema),
   exercises.adminUpdateExercise
 );
+router.delete(
+  '/admin/panel/exercises/:id',
+  authenticate,
+  requireRole('admin'),
+  exercises.adminDeleteExercise
+);
 router.post(
   '/admin/panel/exercises/:id/media',
   authenticate,

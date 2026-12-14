@@ -220,6 +220,10 @@ module.exports = {
     },
     '/admin/panel/exercises/{id}': {
       patch: { summary: 'Admin: update exercise metadata', responses: { 200: { description: 'OK' } } },
+      delete: {
+        summary: 'Admin: permanently delete exercise (catalogue + plan + uploads)',
+        responses: { 200: { description: 'Deleted' } },
+      },
     },
     '/admin/panel/exercises/{id}/media': {
       post: {

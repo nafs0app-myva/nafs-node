@@ -1039,7 +1039,10 @@
                       <td><span class="badge">${escapeHtml(ex.type)}</span></td>
                       <td>${ex.duration_minutes != null ? `${ex.duration_minutes}m` : '—'}</td>
                       <td><span class="badge ${ex.is_active ? 'ok' : 'off'}">${ex.is_active ? 'Active' : 'Hidden'}</span></td>
-                      <td><button type="button" class="btn ghost sm" data-open="${escapeHtml(ex.id)}">Manage media</button></td>
+                      <td style="white-space:nowrap">
+                        <button type="button" class="btn ghost sm" data-open="${escapeHtml(ex.id)}">Manage media</button>
+                        <button type="button" class="btn danger sm" data-delete="${escapeHtml(ex.id)}" data-title="${escapeHtml(ex.title || ex.id)}">Delete</button>
+                      </td>
                     </tr>
                     <tr class="hidden" id="ex-detail-${escapeHtml(ex.id)}">
                       <td colspan="6">
@@ -1074,6 +1077,7 @@
                           </div>
                           <div class="ex-media-row" style="margin-top:0.85rem">
                             <button type="button" class="btn sm" data-save="${escapeHtml(ex.id)}">Save details</button>
+                            <button type="button" class="btn danger sm" data-delete="${escapeHtml(ex.id)}" data-title="${escapeHtml(ex.title || ex.id)}">Delete exercise</button>
                           </div>
                           <div class="ex-links muted" style="margin-top:0.75rem">
                             <div>Video: ${ex.video_url ? `<a href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener">open</a>` : '—'}</div>
@@ -1132,6 +1136,29 @@
                 loadExercises();
               } catch (err) {
                 toast(err.message, true);
+              }
+            };
+          });
+
+          $$('[data-delete]').forEach((btn) => {
+            btn.onclick = async () => {
+              const id = btn.dataset.delete;
+              const title = btn.dataset.title || id;
+              if (
+                !confirm(
+                  `Delete “${title}”? This removes it from the catalogue, My Plan, and uploaded media. This cannot be undone.`
+                )
+              ) {
+                return;
+              }
+              btn.disabled = true;
+              try {
+                await api(`/admin/panel/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                toast('Exercise deleted');
+                loadExercises();
+              } catch (err) {
+                toast(err.message, true);
+                btn.disabled = false;
               }
             };
           });

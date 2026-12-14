@@ -20,6 +20,7 @@ const catalogue = require('../services/exerciseCatalogue');
  *  Admin:
  *  GET/POST /admin/panel/exercises
  *  PATCH    /admin/panel/exercises/:id
+ *  DELETE   /admin/panel/exercises/:id
  *  POST     /admin/panel/exercises/:id/media
  */
 
@@ -307,6 +308,15 @@ const adminUpdateExercise = asyncHandler(async (req, res) => {
   }
 });
 
+const adminDeleteExercise = asyncHandler(async (req, res) => {
+  try {
+    const result = await catalogue.deleteExercise(req.params.id);
+    return ok(res, result, 'Exercise deleted');
+  } catch (err) {
+    return fail(res, err.message || 'Could not delete exercise', err.status || 400);
+  }
+});
+
 const mediaUpload = multer({
   storage: multer.diskStorage({
     destination: async (_req, _file, cb) => {
@@ -391,5 +401,6 @@ module.exports = {
   adminListExercises,
   adminCreateExercise,
   adminUpdateExercise,
+  adminDeleteExercise,
   adminUploadMedia,
 };
