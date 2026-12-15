@@ -47,7 +47,7 @@ Client completion flag: `onboarding.completed` and `profile.onboarding_completed
 | GET | `/specializations` | Experience |
 | GET | `/application` | |
 | GET | `/application/status` | |
-| PUT | `/application/identity` | **Identity** — name, gender, age\|DOB, licenses[], degrees[] |
+| PUT | `/application/identity` | **Identity** — name, gender, age\|DOB, licenses[], degrees[], certifications[] |
 | PUT | `/application/experience` | **Experience** — specialization_ids, years_experience \| years_in_specialization |
 | PUT | `/application/admin-tech` | **Admin** — fees + slots[]. Accepts `session_fee_default` **or** app shape `consultation_fee.individual_session_fee` (+ optional `family_session_fee`). Currency is **SAR only**. |
 | POST | `/application/submit` | After all three steps have payloads |
@@ -59,11 +59,13 @@ Client completion flag: `onboarding.completed` and `profile.onboarding_completed
   "gender": "female",
   "age": 36,
   "licenses": [{ "license_number": "SCFHS-1", "issuer": "SCFHS", "expiry_date": "2028-12-31" }],
-  "degrees": [{ "degree_title": "PhD", "institution": "KSU", "year_awarded": 2016 }]
+  "degrees": [{ "degree_title": "PhD", "institution": "KSU", "year_awarded": 2016 }],
+  "certifications": [{ "certification_title": "CBT", "issuing_body": "Beck Institute", "year_awarded": 2018 }]
 }
 ```
 Optional: `identity_number`, `date_of_birth`, `bio`, `working_capacity`.  
-**Licenses/degrees belong on identity** (not experience).
+Local filename placeholders (`licence_file` / `degree_file` / `certification_file`) are ignored — attach via `/credentials/:type/:id/document` after rows exist.  
+**Licenses / degrees / certifications belong on identity** (not experience). Response includes the created rows (with `id`s).
 
 ### Experience body
 ```json

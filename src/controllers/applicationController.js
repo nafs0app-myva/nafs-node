@@ -7,7 +7,7 @@ const { joiCurrency, DEFAULT: CURRENCY } = require('../config/currency');
 /**
  * Screen mapping (app ↔ API):
  * - Identity screen  → PUT /application/identity
- *     name, age OR date_of_birth, gender, licenses[], degrees[]
+ *     name, age OR date_of_birth, gender, licenses[], degrees[], certifications[]
  *     (identity_number / bio / working_capacity optional)
  * - Experience screen → PUT /application/experience
  *     specialization_ids, years_experience and/or years_in_specialization
@@ -33,6 +33,9 @@ const identitySchema = Joi.object({
         license_number: Joi.string().required(),
         expiry_date: Joi.date().iso().allow(null),
         issuer: Joi.string().allow('', null), // authority
+        // Local filename placeholders until POST /credentials/licenses/:id/document
+        licence_file: Joi.any().strip(),
+        license_file: Joi.any().strip(),
       })
     )
     .default([]),
@@ -42,6 +45,17 @@ const identitySchema = Joi.object({
         degree_title: Joi.string().required(),
         institution: Joi.string().required(),
         year_awarded: Joi.number().integer().allow(null),
+        degree_file: Joi.any().strip(),
+      })
+    )
+    .default([]),
+  certifications: Joi.array()
+    .items(
+      Joi.object({
+        certification_title: Joi.string().required(),
+        issuing_body: Joi.string().required(),
+        year_awarded: Joi.number().integer().allow(null),
+        certification_file: Joi.any().strip(),
       })
     )
     .default([]),
@@ -207,8 +221,27 @@ const saveIdentity = asyncHandler(async (req, res) => {
       }
     );
   }
+  await query(`DELETE FROM therapist_certifications WHERE therapist_id = :uid`, { uid: req.user.id });
+  for (const cert of p.certifications || []) {
+    await query(
+      `INSERT INTO therapist_certifications (therapist_id, certification_title, issuing_body, year_awarded)
+       VALUES (:uid, :certification_title, :issuing_body, :year_awarded)`,
+      {
+        uid: req.user.id,
+        certification_title: cert.certification_title,
+        issuing_body: cert.issuing_body,
+        year_awarded: cert.year_awarded || null,
+      }
+    );
+  }
 
-  return ok(res, null, 'Identity step saved');
+  const [licenses, degrees, certifications] = await Promise.all([
+    query(`SELECT * FROM therapist_licenses WHERE therapist_id = :uid`, { uid: req.user.id }),
+    query(`SELECT * FROM therapist_degrees WHERE therapist_id = :uid`, { uid: req.user.id }),
+    query(`SELECT * FROM therapist_certifications WHERE therapist_id = :uid`, { uid: req.user.id }),
+  ]);
+
+  return ok(res, { licenses, degrees, certifications }, 'Identity step saved');
 });
 
 const saveExperience = asyncHandler(async (req, res) => {
