@@ -193,6 +193,12 @@ router.post(
 );
 router.post('/auth/logout', authenticate, validate(auth.logoutSchema), auth.logout);
 router.post('/auth/logout-all', authenticate, auth.logoutAll);
+router.post(
+  '/auth/delete-account',
+  authenticate,
+  validate(auth.deleteAccountSchema),
+  auth.deleteAccount
+);
 router.get('/auth/me', authenticate, auth.me);
 
 // Shared onboarding (role from JWT — client + therapist)

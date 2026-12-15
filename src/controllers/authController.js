@@ -525,6 +525,54 @@ const logoutAll = asyncHandler(async (req, res) => {
   return ok(res, null, 'Signed out of all devices');
 });
 
+// POST /auth/delete-account — permanently removes the signed-in user (CASCADE).
+// Body is optional; if the account has a password and `password` is sent, it is verified.
+const deleteAccountSchema = Joi.object({
+  password: Joi.string().allow('', null),
+  reason: Joi.string().max(500).allow('', null),
+}).default({});
+
+const deleteAccount = asyncHandler(async (req, res) => {
+  const [user] = await query(
+    `SELECT id, role, email, password_hash, is_active FROM users WHERE id = :id`,
+    { id: req.user.id }
+  );
+  if (!user) return fail(res, 'User not found', 404);
+
+  if (user.role === 'admin') {
+    const [{ n }] = await query(
+      `SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND is_active = 1 AND id <> :id`,
+      { id: user.id }
+    );
+    if (Number(n) < 1) {
+      return fail(res, 'Cannot delete the last active admin account', 400);
+    }
+  }
+
+  if (user.password_hash && req.body.password) {
+    const okPw = await bcrypt.compare(req.body.password, user.password_hash);
+    if (!okPw) return fail(res, 'Password is incorrect', 400);
+  }
+
+  const token = (req.headers.authorization || '').slice(7);
+  if (token) {
+    const payload = jwt.decode(token);
+    const expires = payload?.exp
+      ? new Date(payload.exp * 1000)
+      : new Date(Date.now() + 7 * 86400000);
+    await query(`INSERT IGNORE INTO revoked_tokens (token_hash, expires_at) VALUES (:h, :e)`, {
+      h: hashToken(token),
+      e: expires,
+    }).catch(() => {});
+  }
+
+  await query(`DELETE FROM device_tokens WHERE user_id = :id`, { id: user.id });
+  await query(`DELETE FROM users WHERE id = :id`, { id: user.id });
+  invalidateUser(user.id);
+
+  return ok(res, { deleted: true }, 'Account deleted');
+});
+
 const me = asyncHandler(async (req, res) => {
   const rows = await query(`SELECT * FROM users WHERE id = :id`, { id: req.user.id });
   if (!rows.length) return fail(res, 'User not found', 404);
@@ -576,6 +624,8 @@ module.exports = {
   logoutSchema,
   logout,
   logoutAll,
+  deleteAccountSchema,
+  deleteAccount,
   strongPassword,
   registerSchema,
   loginSchema,

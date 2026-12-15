@@ -18,6 +18,7 @@ Live: `https://myva.ae/api/v1` (OpenAPI `2.2.0+`)
 | POST | `/auth/forgot-password` | Sends real email OTP |
 | POST | `/auth/reset-password` | |
 | POST | `/auth/change-password` | Does not revoke other JWTs |
+| POST | `/auth/delete-account` | Auth required. Permanently deletes the signed-in user (DB CASCADE). Optional `{ password?, reason? }` — if `password` is sent and the account has one, it is verified. |
 | GET | `/auth/me` | Includes role `profile` + `onboarding` (+ `application` for therapists) |
 
 ## AI Assistant (Mira) — saved conversations

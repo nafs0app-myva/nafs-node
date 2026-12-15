@@ -49,6 +49,13 @@ module.exports = {
     '/auth/forgot-password': {
       post: { security: [], summary: 'Send password-reset OTP email', responses: { 200: { description: 'OK' } } },
     },
+    '/auth/delete-account': {
+      post: {
+        summary:
+          'Permanently delete the signed-in account (CASCADE). Optional body: { password?, reason? }',
+        responses: { 200: { description: 'Deleted' } },
+      },
+    },
     '/auth/me': {
       get: {
         summary: 'Current user + role profile (therapist_profiles or client_profiles) + onboarding',
