@@ -179,7 +179,11 @@ App setup may instead send:
 ## Profile / Support / Privacy
 | Method | Path |
 | --- | --- |
-| GET/PATCH | `/profile` | Role-aware create/update |
+| GET/PATCH | `/profile` | Role-aware. Therapist: `licenses[]`, `degrees[]`, `certifications[]` (title/issuing_body/year + `id`), `profile.cv_url` |
+| POST | `/profile/cv` | Therapist: multipart field `cv` (PDF/JPG/PNG/WebP ≤5 MB). Replaces previous CV. |
+| GET | `/profile/cv/:userId` | Owner or admin — download CV |
+| DELETE | `/profile/cv` | Therapist: remove CV |
+| POST/GET/DELETE | `/credentials/:type/:id/document` | `type` = `licenses` \| `degrees` \| `certifications` |
 | GET | `/faqs` |
 | GET | `/policies`, `/policies/:slug` |
 | POST | `/contact` |

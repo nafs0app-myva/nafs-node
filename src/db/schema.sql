@@ -31,6 +31,8 @@ DROP TABLE IF EXISTS therapist_clients;
 DROP TABLE IF EXISTS wallet_transactions;
 DROP TABLE IF EXISTS payment_methods;
 DROP TABLE IF EXISTS wallets;
+DROP TABLE IF EXISTS therapist_cvs;
+DROP TABLE IF EXISTS therapist_certifications;
 DROP TABLE IF EXISTS therapist_degrees;
 DROP TABLE IF EXISTS therapist_licenses;
 DROP TABLE IF EXISTS therapist_specializations;
@@ -274,6 +276,27 @@ CREATE TABLE therapist_degrees (
   document_url VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_degree_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE therapist_certifications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  therapist_id BIGINT UNSIGNED NOT NULL,
+  certification_title VARCHAR(160) NOT NULL,
+  issuing_body VARCHAR(160) NOT NULL,
+  year_awarded INT NULL,
+  document_url VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_cert_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One CV/resume per therapist (blob in DB so Hostinger redeploys keep it)
+CREATE TABLE therapist_cvs (
+  therapist_id BIGINT UNSIGNED PRIMARY KEY,
+  filename VARCHAR(190) NOT NULL,
+  mime VARCHAR(60) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_cv_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE therapist_clients (
@@ -606,7 +629,7 @@ CREATE TABLE revoked_tokens (
 CREATE TABLE credential_documents (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   therapist_id BIGINT UNSIGNED NOT NULL,
-  owner_type ENUM('license','degree') NOT NULL,
+  owner_type ENUM('license','degree','certification') NOT NULL,
   owner_id BIGINT UNSIGNED NOT NULL,
   filename VARCHAR(190) NOT NULL,
   mime VARCHAR(60) NOT NULL,

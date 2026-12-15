@@ -174,7 +174,7 @@ async function ensureSchema() {
       CREATE TABLE IF NOT EXISTS credential_documents (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         therapist_id BIGINT UNSIGNED NOT NULL,
-        owner_type ENUM('license','degree') NOT NULL,
+        owner_type ENUM('license','degree','certification') NOT NULL,
         owner_id BIGINT UNSIGNED NOT NULL,
         filename VARCHAR(190) NOT NULL,
         mime VARCHAR(60) NOT NULL,
@@ -184,6 +184,16 @@ async function ensureSchema() {
         CONSTRAINT fk_cred_doc_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+    // Existing DBs may still have the 2-value ENUM — widen it for certifications.
+    try {
+      await conn.query(
+        `ALTER TABLE credential_documents
+         MODIFY owner_type ENUM('license','degree','certification') NOT NULL`
+      );
+    } catch (err) {
+      if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+    }
+
     await conn.query(`
       CREATE TABLE IF NOT EXISTS user_avatars (
         user_id BIGINT UNSIGNED PRIMARY KEY,
@@ -191,6 +201,30 @@ async function ensureSchema() {
         data MEDIUMBLOB NOT NULL,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         CONSTRAINT fk_avatar_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS therapist_certifications (
+        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        therapist_id BIGINT UNSIGNED NOT NULL,
+        certification_title VARCHAR(160) NOT NULL,
+        issuing_body VARCHAR(160) NOT NULL,
+        year_awarded INT NULL,
+        document_url VARCHAR(500) NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_cert_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS therapist_cvs (
+        therapist_id BIGINT UNSIGNED PRIMARY KEY,
+        filename VARCHAR(190) NOT NULL,
+        mime VARCHAR(60) NOT NULL,
+        data MEDIUMBLOB NOT NULL,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        CONSTRAINT fk_cv_therapist FOREIGN KEY (therapist_id) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
 

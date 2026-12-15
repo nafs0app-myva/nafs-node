@@ -60,8 +60,22 @@ module.exports = {
       put: { summary: 'Save onboarding/setup data (role from JWT)', responses: { 200: { description: 'OK' } } },
     },
     '/profile': {
-      get: { summary: 'Get profile for current role', responses: { 200: { description: 'OK' } } },
-      patch: { summary: 'Update profile for current role', responses: { 200: { description: 'OK' } } },
+      get: {
+        summary:
+          'Get profile (therapist includes licenses, degrees, certifications, profile.cv_url)',
+        responses: { 200: { description: 'OK' } },
+      },
+      patch: {
+        summary: 'Update profile; therapist may sync licenses/degrees/certifications arrays',
+        responses: { 200: { description: 'OK' } },
+      },
+    },
+    '/profile/cv': {
+      post: { summary: 'Upload therapist CV (multipart field cv)', responses: { 200: { description: 'OK' } } },
+      delete: { summary: 'Remove therapist CV', responses: { 200: { description: 'OK' } } },
+    },
+    '/profile/cv/{userId}': {
+      get: { summary: 'Download CV (owner or admin)', responses: { 200: { description: 'File' } } },
     },
     '/application/identity': { put: { summary: 'Therapist application identity step', responses: { 200: { description: 'OK' } } } },
     '/application/submit': { post: { summary: 'Submit therapist application', responses: { 200: { description: 'OK' } } } },

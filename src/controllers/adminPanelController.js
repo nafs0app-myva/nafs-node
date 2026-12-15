@@ -520,25 +520,29 @@ const createConsultant = (req, res, next) => {
       }
 
       if (cvFile) {
-        const result = await query(
-          `INSERT INTO therapist_degrees (therapist_id, degree_title, institution, year_awarded)
-           VALUES (:uid, 'CV', :inst, NULL)`,
+        if (!DOC_MIMES.has(cvFile.mimetype)) {
+          const err = new Error('Documents must be PDF, JPG, PNG or WebP');
+          err.status = 422;
+          throw err;
+        }
+        if (cvFile.size > 5 * 1024 * 1024) {
+          const err = new Error('Each document must be 5 MB or smaller');
+          err.status = 422;
+          throw err;
+        }
+        await query(
+          `INSERT INTO therapist_cvs (therapist_id, filename, mime, data)
+           VALUES (:id, :filename, :mime, :data)
+           ON DUPLICATE KEY UPDATE filename = VALUES(filename), mime = VALUES(mime), data = VALUES(data)`,
           {
-            uid: userId,
-            inst: cvFile.originalname ? String(cvFile.originalname).slice(0, 160) : 'Curriculum Vitae',
+            id: userId,
+            filename: String(cvFile.originalname || 'cv.pdf').slice(0, 190),
+            mime: cvFile.mimetype,
+            data: cvFile.buffer,
           }
         );
-        const url = await attachCredentialDocument({
-          therapistId: userId,
-          ownerType: 'degree',
-          ownerId: result.insertId,
-          file: cvFile,
-        });
-        documents.cv = {
-          id: result.insertId,
-          document_url: url,
-          filename: cvFile.originalname,
-        };
+        const url = `${appBaseUrl(req2)}/api/v1/profile/cv/${userId}?v=${Date.now()}`;
+        documents.cv = { document_url: url, filename: cvFile.originalname };
       }
     } catch (err) {
       if (err.status) return fail(res2, err.message, err.status);

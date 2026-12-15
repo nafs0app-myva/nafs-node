@@ -67,6 +67,18 @@ const updateSchema = Joi.object({
       certifies_age_group: Joi.string().valid('children').allow(null, ''),
     })
   ),
+  // Therapist certifications (License & Credentials screen)
+  certifications: Joi.array().items(
+    Joi.object({
+      id: Joi.number().integer(),
+      certification_title: Joi.string().required(),
+      issuing_body: Joi.string().required(),
+      year_awarded: Joi.number().integer().allow(null),
+    })
+  ),
+  // App may send a local filename placeholder until POST /profile/cv is used — ignore.
+  certification_file: Joi.any().strip(),
+  cv_file: Joi.any().strip(),
   // Therapist: age groups / session formats / modalities (free-form lists of keys)
   practice_scope: Joi.object({
     age_groups: Joi.array().items(Joi.string().valid(...AGE_GROUP_IDS)).default([]),
@@ -118,6 +130,26 @@ async function loadTherapistProfile(userId, user) {
   const degrees = await query(`SELECT * FROM therapist_degrees WHERE therapist_id = :id`, {
     id: userId,
   });
+  let certifications = [];
+  try {
+    certifications = await query(`SELECT * FROM therapist_certifications WHERE therapist_id = :id`, {
+      id: userId,
+    });
+  } catch (err) {
+    if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+  }
+  let cv_url = null;
+  try {
+    const [cv] = await query(`SELECT therapist_id, updated_at FROM therapist_cvs WHERE therapist_id = :id`, {
+      id: userId,
+    });
+    if (cv) {
+      const v = cv.updated_at ? new Date(cv.updated_at).getTime() : Date.now();
+      cv_url = `${env.app.url.replace(/\/$/, '')}/api/v1/profile/cv/${userId}?v=${v}`;
+    }
+  } catch (err) {
+    if (err.code !== 'ER_NO_SUCH_TABLE') throw err;
+  }
   const [rating] = await query(
     `SELECT ROUND(AVG(rating), 1) AS rating, COUNT(*) AS review_count FROM session_reviews WHERE therapist_id = :id`,
     { id: userId }
@@ -133,6 +165,7 @@ async function loadTherapistProfile(userId, user) {
         practice_scope: parseJsonField(profiles[0].practice_scope),
         frameworks: parseJsonField(profiles[0].frameworks),
         languages: parseJsonField(profiles[0].languages) || [],
+        cv_url,
       }
     : null;
   if (profile) {
@@ -156,6 +189,7 @@ async function loadTherapistProfile(userId, user) {
     specializations: specs,
     licenses,
     degrees,
+    certifications,
   };
 }
 
@@ -385,6 +419,15 @@ const updateProfile = asyncHandler(async (req, res) => {
       await syncList('therapist_degrees', 'degree', req.user.id, p.degrees.map((d) => ({ ...d, certifies_age_group: d.certifies_age_group || null })), ['degree_title', 'institution', 'year_awarded', 'certifies_age_group']);
       await enforceChildCertification(req.user.id);
     }
+    if (Array.isArray(p.certifications)) {
+      await syncList(
+        'therapist_certifications',
+        'certification',
+        req.user.id,
+        p.certifications,
+        ['certification_title', 'issuing_body', 'year_awarded']
+      );
+    }
   }
 
   return getProfile(req, res);
@@ -437,4 +480,77 @@ const getAvatar = asyncHandler(async (req, res) => {
   return res.send(row.data);
 });
 
-module.exports = { updateSchema, getProfile, updateProfile, uploadAvatar, getAvatar };
+const CV_MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+const cvUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) =>
+    cb(CV_MIMES.has(file.mimetype) ? null : new Error('INVALID_CV'), CV_MIMES.has(file.mimetype)),
+}).single('cv');
+
+/**
+ * POST /profile/cv — multipart field `cv` (PDF/JPG/PNG/WebP, ≤5 MB).
+ * One CV per therapist; replaces any previous file.
+ */
+const uploadCv = (req, res, next) =>
+  cvUpload(req, res, async (err) => {
+    if (err) {
+      if (err.message === 'INVALID_CV') return fail(res, 'CV must be a PDF, JPG, PNG or WebP file', 422);
+      if (err.code === 'LIMIT_FILE_SIZE') return fail(res, 'CV must be 5 MB or smaller', 422);
+      return next(err);
+    }
+    if (req.user.role !== 'therapist') return fail(res, 'Only consultants can upload a CV', 403);
+    if (!req.file) return fail(res, 'Attach the file as the "cv" field', 422);
+    try {
+      await query(
+        `INSERT INTO therapist_cvs (therapist_id, filename, mime, data)
+         VALUES (:id, :filename, :mime, :data)
+         ON DUPLICATE KEY UPDATE filename = VALUES(filename), mime = VALUES(mime), data = VALUES(data)`,
+        {
+          id: req.user.id,
+          filename: String(req.file.originalname || 'cv.pdf').slice(0, 190),
+          mime: req.file.mimetype,
+          data: req.file.buffer,
+        }
+      );
+      return getProfile(req, res, next);
+    } catch (e) {
+      return next(e);
+    }
+  });
+
+/**
+ * GET /profile/cv/:userId — owner or admin only (CV is private).
+ */
+const getCv = asyncHandler(async (req, res) => {
+  const userId = Number(req.params.userId);
+  if (!req.user || (Number(req.user.id) !== userId && req.user.role !== 'admin')) {
+    return fail(res, 'Forbidden', 403);
+  }
+  const [row] = await query(
+    `SELECT filename, mime, data FROM therapist_cvs WHERE therapist_id = :id`,
+    { id: userId }
+  );
+  if (!row) return fail(res, 'CV not found', 404);
+  res.set('Content-Type', row.mime);
+  res.set('Content-Disposition', `inline; filename="${String(row.filename || 'cv').replace(/"/g, '')}"`);
+  res.set('Cache-Control', 'private, max-age=0');
+  return res.send(row.data);
+});
+
+const deleteCv = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'therapist') return fail(res, 'Only consultants can remove a CV', 403);
+  await query(`DELETE FROM therapist_cvs WHERE therapist_id = :id`, { id: req.user.id });
+  return getProfile(req, res);
+});
+
+module.exports = {
+  updateSchema,
+  getProfile,
+  updateProfile,
+  uploadAvatar,
+  getAvatar,
+  uploadCv,
+  getCv,
+  deleteCv,
+};

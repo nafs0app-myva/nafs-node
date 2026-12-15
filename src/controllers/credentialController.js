@@ -8,6 +8,7 @@ const { enforceChildCertification } = require('../utils/scope');
 const TYPES = {
   licenses: { table: 'therapist_licenses', owner: 'license' },
   degrees: { table: 'therapist_degrees', owner: 'degree' },
+  certifications: { table: 'therapist_certifications', owner: 'certification' },
 };
 const MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 
