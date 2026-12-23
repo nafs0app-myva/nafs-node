@@ -215,8 +215,8 @@ async function runSeed() {
   await query(
     `INSERT INTO policies (slug, title_en, body_en, title_ar, body_ar)
      VALUES
-     ('privacy', 'Privacy Policy', 'Nafs protects client confidentiality and therapist data.',
-      'سياسة الخصوصية', 'تحمي نفس خصوصية العملاء والمعالجين.'),
+     ('privacy', 'Privacy Policy', 'Read the full Nafs Privacy Policy at https://myva.ae/privacy-policy/. It covers the website and the Nafs mobile app, including wellbeing data, Mira, optional photo mood check, and account deletion.',
+      'سياسة الخصوصية', 'اقرأ سياسة خصوصية نفس كاملة على https://myva.ae/privacy-policy/. وهي تغطي الموقع وتطبيق نفس، بما في ذلك بيانات الرفاهية ومساعد ميرا وفحص المزاج الاختياري بالصورة وحذف الحساب.'),
      ('terms', 'Terms of Use', 'By using Nafs you agree to platform terms for telehealth practice.',
       'شروط الاستخدام', 'باستخدام نفس فإنك توافق على شروط المنصة.')
      ON DUPLICATE KEY UPDATE title_en = VALUES(title_en)`

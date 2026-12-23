@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy · Nafs · myva.ae</title>
+    <meta
+      name="description"
+      content="How Nafs on myva.ae collects, uses, shares, and protects personal information for the website and the Nafs mobile app."
+    />
+    <meta property="og:title" content="Privacy Policy · Nafs" />
+    <meta
+      property="og:description"
+      content="Privacy Policy for the Nafs website and mobile app on myva.ae."
+    />
+    <meta property="og:url" content="https://myva.ae/privacy-policy/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2e28'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' font-size='34' font-family='Georgia,serif' fill='%23f0c27a'%3EN%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-deep: #061411;
+        --ink: #eef7f3;
+        --muted: #a7c4bb;
+        --accent: #f0c27a;
+        --line: rgba(238, 247, 243, 0.14);
+        --panel: rgba(232, 245, 240, 0.06);
+        --max: 760px;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Source Sans 3", sans-serif;
+        background:
+          radial-gradient(circle at 12% 0%, rgba(240, 194, 122, 0.12), transparent 40%),
+          linear-gradient(180deg, #0b1f1c 0%, #061411 55%, #04100e 100%);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+      a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; }
+      a:hover { color: var(--ink); }
+
+      .wrap {
+        width: min(var(--max), calc(100% - 2.5rem));
+        margin-inline: auto;
+      }
+
+      .nav { padding: 1.15rem 0 0; }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .nav-brand {
+        font-family: Fraunces, Georgia, serif;
+        font-size: 1.35rem;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .nav-links a { color: inherit; text-decoration: none; }
+      .nav-links a:hover { color: var(--ink); }
+
+      main { padding: 2.5rem 0 4.5rem; }
+
+      .kicker {
+        color: var(--accent);
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 0 0 0.65rem;
+        font-weight: 600;
+      }
+      h1 {
+        font-family: Fraunces, Georgia, serif;
+        font-size: clamp(2rem, 5vw, 2.85rem);
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin: 0 0 0.55rem;
+      }
+      .updated {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      .lead {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        font-size: 1.05rem;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 1.35rem 1.4rem;
+        margin-bottom: 1.15rem;
+      }
+      .panel h2 {
+        font-family: Fraunces, Georgia, serif;
+        font-size: 1.28rem;
+        margin: 0 0 0.75rem;
+        letter-spacing: -0.02em;
+      }
+      .panel h3 {
+        font-size: 1.02rem;
+        margin: 1.05rem 0 0.45rem;
+        font-weight: 600;
+      }
+      .panel p, .panel li { color: var(--muted); }
+      .panel p { margin: 0 0 0.75rem; }
+      .panel p:last-child { margin-bottom: 0; }
+      .panel ul, .panel ol {
+        margin: 0 0 0.75rem;
+        padding-left: 1.15rem;
+        display: grid;
+        gap: 0.4rem;
+      }
+      .panel ul:last-child, .panel ol:last-child { margin-bottom: 0; }
+      .panel strong { color: var(--ink); font-weight: 600; }
+
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 0.85rem;
+        margin: 0 0 1.5rem;
+        padding: 0;
+        list-style: none;
+        font-size: 0.92rem;
+      }
+      .toc a { color: var(--muted); text-decoration: none; }
+      .toc a:hover { color: var(--accent); }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 1.25rem 0 2rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+      .footer-links a { color: inherit; text-decoration: none; }
+      .footer-links a:hover { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="nav-brand" href="/">Nafs</a>
+        <div class="nav-links">
+          <a href="/">Home</a>
+          <a href="/#contact">Contact</a>
+          <a href="/delete-account/">Delete account</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <p class="kicker">Legal</p>
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: 23 December 2026</p>
+        <p class="lead">
+          At Nafs, we respect your privacy and are committed to protecting your personal information.
+          This Privacy Policy explains how we collect, use, store, share, and protect your information
+          when you visit <a href="https://myva.ae/">myva.ae</a>, create an account, book a session,
+          use the Nafs mobile app, or otherwise interact with us.
+        </p>
+        <p class="lead">
+          By using Nafs, you agree to the practices described in this Privacy Policy.
+        </p>
+
+        <nav aria-label="On this page">
+          <ul class="toc">
+            <li><a href="#who">1. Who we are</a></li>
+            <li><a href="#collect">2. Information we collect</a></li>
+            <li><a href="#use">3. How we use information</a></li>
+            <li><a href="#marketing">4. Marketing</a></li>
+            <li><a href="#share">5. How we share information</a></li>
+            <li><a href="#ai">6. Third-party AI services</a></li>
+            <li><a href="#international">7. International users</a></li>
+            <li><a href="#retention">8. Data retention</a></li>
+            <li><a href="#rights">9. Your privacy rights</a></li>
+            <li><a href="#gdpr">10. GDPR</a></li>
+            <li><a href="#ccpa">11. CCPA</a></li>
+            <li><a href="#security">12. Data security</a></li>
+            <li><a href="#children">13. Children’s privacy</a></li>
+            <li><a href="#sensitive">14. Sensitive personal information</a></li>
+            <li><a href="#third-party">15. Third-party links</a></li>
+            <li><a href="#changes">16. Changes</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <section class="panel" id="who">
+          <h2>1. Who we are</h2>
+          <p>
+            Nafs is a care platform based in the UAE. We connect people with vetted consultants
+            and provide tools for therapy sessions, mood tracking, journaling, and guided care.
+          </p>
+          <p>
+            This Privacy Policy applies to the Nafs website at
+            <a href="https://myva.ae/">https://myva.ae</a> and to the Nafs mobile app (the “App”),
+            operated by Nafs for myva.ae.
+          </p>
+          <p>Nafs provides, among other things:</p>
+          <ul>
+            <li>consultant discovery and private therapy sessions</li>
+            <li>mood check-ins, journaling, assessments, and exercises</li>
+            <li>in-app chat, including conversations with Mira, our AI companion</li>
+            <li>account, booking, payment, and support services</li>
+            <li>messages and replies from the Nafs team</li>
+          </ul>
+        </section>
+
+        <section class="panel" id="collect">
+          <h2>2. Information we collect</h2>
+          <p>We may collect the following categories of personal information.</p>
+
+          <h3>A. Information you provide directly</h3>
+          <p>When you use our platform, you may provide us with:</p>
+          <ul>
+            <li>Full name</li>
+            <li>Email address</li>
+            <li>Phone number (if provided)</li>
+            <li>Billing details</li>
+            <li>Account login details</li>
+            <li>Profile information</li>
+            <li>Messages, inquiries, or support requests</li>
+            <li>Survey or feedback responses</li>
+            <li>Any information you voluntarily submit through forms or communication</li>
+          </ul>
+
+          <h3>B. Payment information</h3>
+          <p>
+            When you purchase a session or other paid service, payment information may be collected
+            and processed by our secure third-party payment providers (Stripe and, where used, Moyasar).
+          </p>
+          <p>This may include:</p>
+          <ul>
+            <li>Payment method</li>
+            <li>Billing address</li>
+            <li>Transaction details</li>
+          </ul>
+          <p>
+            <strong>Important:</strong> We generally do not store your full credit or debit card
+            information on our servers.
+          </p>
+
+          <h3>C. Automatically collected information</h3>
+          <p>
+            When you use our website or App, we may automatically collect certain technical and
+            usage information, such as:
+          </p>
+          <ul>
+            <li>IP address</li>
+            <li>Browser type</li>
+            <li>Device type</li>
+            <li>Operating system</li>
+            <li>Pages or screens visited</li>
+            <li>Time spent on pages</li>
+            <li>Referral links</li>
+            <li>Date and time of visits</li>
+            <li>Interaction with content</li>
+          </ul>
+          <p>This helps us improve performance, user experience, and security.</p>
+
+          <h3>D. Cookies and tracking technologies</h3>
+          <p>
+            We may use cookies and similar technologies to collect information about how you use
+            our website. This may include cookies for:
+          </p>
+          <ul>
+            <li>site functionality</li>
+            <li>analytics</li>
+            <li>remembering user preferences</li>
+            <li>login sessions</li>
+          </ul>
+          <p>
+            You can control or disable cookies through your browser settings, though some features
+            of the website may not function properly if you do so. The App uses a sign-in token and
+            a device notification token rather than website advertising cookies.
+          </p>
+
+          <h3>E. Information collected in the mobile app</h3>
+          <ul>
+            <li>
+              Wellbeing information you enter: assessment answers, mood check-ins, triggers,
+              symptoms, exercise activity and journal entries (text, voice notes and photos).
+            </li>
+            <li>Conversations with Mira, our AI companion.</li>
+            <li>
+              Photos of your face, only if you choose to use the optional photo mood check, and
+              the resulting mood estimate.
+            </li>
+            <li>Bookings, messages and audio or video sessions with specialists.</li>
+            <li>Device information and a notification token, used to deliver calls and notifications.</li>
+            <li>
+              For consultants: professional profile details, licenses, degrees, certifications,
+              a CV or resume, availability, fees, and session notes.
+            </li>
+          </ul>
+          <p>
+            We collect this information when you enter it, when you use a feature, or automatically
+            from your device where stated.
+          </p>
+        </section>
+
+        <section class="panel" id="use">
+          <h2>3. How we use your information</h2>
+          <p>We may use your personal information for the following purposes:</p>
+          <ul>
+            <li>To create and manage your account</li>
+            <li>To process bookings and payments</li>
+            <li>To provide access to sessions, care tools, and App features</li>
+            <li>To deliver customer support</li>
+            <li>To respond to your inquiries</li>
+            <li>To send booking confirmations and service-related updates</li>
+            <li>To improve our website, App, and user experience</li>
+            <li>To send service messages, and marketing only where permitted</li>
+            <li>To prevent fraud, abuse, or unauthorized access</li>
+            <li>To comply with legal obligations</li>
+          </ul>
+          <p>We only use your data where we have a valid legal or legitimate reason to do so.</p>
+        </section>
+
+        <section class="panel" id="marketing">
+          <h2>4. Marketing communications</h2>
+          <p>If you opt in to receive updates, we may send you:</p>
+          <ul>
+            <li>educational content</li>
+            <li>platform announcements</li>
+            <li>offers or promotions</li>
+            <li>platform updates</li>
+          </ul>
+          <p>
+            You can unsubscribe from marketing email at any time by contacting
+            <a href="mailto:support@myva.ae">support@myva.ae</a> or using any unsubscribe method
+            included in the message. We will never require you to receive marketing emails in order
+            to access paid services you have purchased.
+          </p>
+        </section>
+
+        <section class="panel" id="share">
+          <h2>5. How we share your information</h2>
+          <p>We do not sell your personal data.</p>
+          <p>
+            We may share your information with trusted third parties when necessary to operate our
+            platform, including:
+          </p>
+          <ul>
+            <li>payment processors (Stripe, and Moyasar where used)</li>
+            <li>website and API hosting providers</li>
+            <li>email service providers</li>
+            <li>Google Firebase, for sign-in and push notifications</li>
+            <li>Agora, for audio and video sessions</li>
+            <li>customer support tools</li>
+            <li>legal or compliance advisors</li>
+          </ul>
+          <p>
+            These third parties only receive the information necessary to perform their services
+            and are expected to handle your data securely. Optional AI providers are described in
+            the next section.
+          </p>
+          <p>
+            A consultant you book with receives the information needed to provide care, such as
+            your name, booking details, and messages or notes related to your sessions.
+          </p>
+        </section>
+
+        <section class="panel" id="ai">
+          <h2>6. Third-party AI services</h2>
+          <p>
+            Some optional features use third-party AI services. Before any data is sent, the App
+            tells you what is sent and to whom, and asks for your permission. If you do not allow
+            it, nothing is sent and you can still use the rest of the App.
+          </p>
+
+          <h3>OpenAI (Mira chat and Progress insights)</h3>
+          <ul>
+            <li>
+              <strong>What is sent:</strong> the messages you write to Mira and recent messages in
+              that conversation, including any personal or health details you share; a helpline
+              matched to your device’s region; your estimated mood if you use the photo mood check
+              in chat; and, for Progress insights, your app language and summaries of your moods,
+              triggers, symptoms, exercises, and check-in and journal counts. Your journal text is
+              not sent.
+            </li>
+            <li>
+              <strong>Why:</strong> to write Mira’s replies, check messages for safety risks, name
+              conversations and create your insights.
+            </li>
+          </ul>
+
+          <h3>Amazon Web Services (Amazon Rekognition) (photo mood check)</h3>
+          <ul>
+            <li><strong>What is sent:</strong> the photo of your face that you take or choose.</li>
+            <li>
+              <strong>Why:</strong> to estimate your mood from your facial expression. We do not
+              use it to identify you.
+            </li>
+          </ul>
+          <p>
+            The photo is not saved to your account by this feature unless you have separately
+            allowed facial-emotion caching. The mood estimate may be saved.
+          </p>
+          <p>
+            We share this data only with providers that are required to give it the same or equal
+            protection as described in this Privacy Policy. We do not sell it or use it for
+            advertising.
+          </p>
+          <p>
+            You can withdraw permission at any time in the App under Settings &gt; Manage Consents.
+            This stops future sharing. To ask about data already sent, contact us at
+            <a href="mailto:support@myva.ae">support@myva.ae</a>.
+          </p>
+        </section>
+
+        <section class="panel" id="international">
+          <h2>7. International users</h2>
+          <p>
+            Because Nafs and its service providers may process data in more than one country, your
+            information may be processed, stored, or accessed outside your country of residence.
+          </p>
+          <p>
+            By using our platform, you understand that your information may be transferred
+            internationally, including to countries that may have different data protection laws
+            than your country of residence. Where required, we take reasonable steps to ensure
+            appropriate safeguards are in place.
+          </p>
+        </section>
+
+        <section class="panel" id="retention">
+          <h2>8. Data retention</h2>
+          <p>We retain your information only for as long as necessary to:</p>
+          <ul>
+            <li>provide services to you</li>
+            <li>maintain your account</li>
+            <li>fulfill legal, tax, accounting, or regulatory obligations</li>
+            <li>resolve disputes</li>
+            <li>enforce our agreements</li>
+          </ul>
+          <p>
+            While your account is active, wellbeing and care records are kept so the App can show
+            your history. AI conversation history is generally kept for up to 180 days unless you
+            delete it sooner. Where facial-emotion caching is allowed, related voice or image
+            material is kept for up to 90 days. Inactive accounts may be archived for up to
+            730 days before deletion, unless a shorter period is required.
+          </p>
+          <p>
+            You can delete your account and its data in the App under Settings &gt; Delete Account,
+            or by using <a href="/delete-account/">https://myva.ae/delete-account/</a>. In-app
+            deletion removes the account and linked personal data from the live database. A deletion
+            request made through the website is completed within 30 days after we verify the account.
+          </p>
+          <p>
+            After deletion, legal and financial records (for example invoices, payout records, or
+            dispute logs) may be kept for up to 24 months where required by law or accounting rules,
+            then deleted or anonymized. Security logs may be kept for up to 90 days. Backup copies,
+            if any, are overwritten in the ordinary backup cycle and are not used to restore a
+            deleted account.
+          </p>
+          <p>
+            When your data is no longer needed, we will delete, anonymize, or securely store it in
+            accordance with applicable laws.
+          </p>
+        </section>
+
+        <section class="panel" id="rights">
+          <h2>9. Your privacy rights</h2>
+          <p>
+            Depending on your location, you may have rights regarding your personal data, including
+            the right to:
+          </p>
+          <ul>
+            <li>access the personal data we hold about you</li>
+            <li>correct inaccurate or incomplete information</li>
+            <li>request deletion of your data</li>
+            <li>object to certain processing</li>
+            <li>request restriction of processing</li>
+            <li>withdraw consent (where applicable)</li>
+            <li>request a copy of your personal data</li>
+          </ul>
+          <p>
+            You can delete your account in the App under Settings &gt; Delete Account, or request
+            deletion at <a href="/delete-account/">myva.ae/delete-account</a>. You can also export
+            your data from the App’s privacy settings.
+          </p>
+          <p>
+            To make a privacy-related request, contact us at
+            <a href="mailto:support@myva.ae">support@myva.ae</a>. We may need to verify your
+            identity before fulfilling certain requests.
+          </p>
+        </section>
+
+        <section class="panel" id="gdpr">
+          <h2>10. GDPR / international data rights</h2>
+          <p>
+            If you are located in regions with privacy protections such as the European Economic
+            Area (EEA), the United Kingdom, or other applicable jurisdictions, you may have
+            additional rights under local privacy laws.
+          </p>
+          <p>Where applicable, we process your personal data based on:</p>
+          <ul>
+            <li>your consent</li>
+            <li>performance of a contract</li>
+            <li>legal obligations</li>
+            <li>our legitimate business interests</li>
+          </ul>
+        </section>
+
+        <section class="panel" id="ccpa">
+          <h2>11. CCPA / similar consumer rights</h2>
+          <p>
+            If you are a resident of jurisdictions with consumer privacy laws (such as certain U.S.
+            states), you may have rights relating to:
+          </p>
+          <ul>
+            <li>access to collected data</li>
+            <li>deletion requests</li>
+            <li>correction requests</li>
+            <li>opting out of certain uses of personal data where required by law</li>
+          </ul>
+          <p>Nafs does not sell personal information.</p>
+        </section>
+
+        <section class="panel" id="security">
+          <h2>12. Data security</h2>
+          <p>
+            We take reasonable administrative, technical, and organizational measures to protect
+            your personal information against:
+          </p>
+          <ul>
+            <li>unauthorized access</li>
+            <li>misuse</li>
+            <li>loss</li>
+            <li>disclosure</li>
+            <li>alteration or destruction</li>
+          </ul>
+          <p>
+            However, no method of transmission or storage over the internet is completely secure,
+            and we cannot guarantee absolute security. You are also responsible for keeping your
+            account credentials secure.
+          </p>
+        </section>
+
+        <section class="panel" id="children">
+          <h2>13. Children’s privacy</h2>
+          <p>
+            Nafs accounts are intended for adults aged 18 or older (or the minimum legal age in
+            your jurisdiction). We do not knowingly collect personal data from children to create
+            their own accounts without appropriate legal consent.
+          </p>
+          <p>
+            If a consultant provides care involving a minor, that care is arranged by a parent or
+            legal guardian, who is responsible for the account and for any information shared.
+          </p>
+          <p>
+            If you believe a child has provided us with personal information without appropriate
+            consent, please contact us and we will take appropriate action.
+          </p>
+        </section>
+
+        <section class="panel" id="sensitive">
+          <h2>14. Sensitive personal information</h2>
+          <p>
+            Because Nafs operates in areas related to emotional awareness, counselling, and
+            mental well-being, users may share personal or emotionally sensitive information.
+          </p>
+          <p>
+            The App asks for information about your mood and wellbeing in order to provide its
+            features. This is sensitive information. We use it only to provide and improve those
+            features, and share it only as described in this Privacy Policy.
+          </p>
+          <p>
+            Please only share information you are comfortable sharing. Nafs is not a substitute
+            for emergency services. If you are in crisis, contact local emergency services or a
+            crisis helpline.
+          </p>
+        </section>
+
+        <section class="panel" id="third-party">
+          <h2>15. Third-party links and services</h2>
+          <p>Our website or App may contain links to third-party websites, tools, or services.</p>
+          <p>We are not responsible for:</p>
+          <ul>
+            <li>their privacy practices</li>
+            <li>their content</li>
+            <li>their security</li>
+          </ul>
+          <p>
+            We encourage you to review their privacy policies before providing any personal
+            information.
+          </p>
+        </section>
+
+        <section class="panel" id="changes">
+          <h2>16. Changes to this Privacy Policy</h2>
+          <p>We may update this Privacy Policy from time to time.</p>
+          <p>When we do, we will update the “Last updated” date at the top of this page.</p>
+          <p>If changes are significant, we may also provide additional notice where appropriate.</p>
+          <p>
+            Your continued use of the platform after changes means you accept the updated Privacy
+            Policy.
+          </p>
+        </section>
+
+        <section class="panel" id="contact">
+          <h2>Contact</h2>
+          <p>
+            Nafs · myva.ae · UAE<br />
+            Email: <a href="mailto:support@myva.ae">support@myva.ae</a><br />
+            Website contact form: <a href="/#contact">https://myva.ae/#contact</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap footer-inner">
+        <div>© <span id="year"></span> Nafs · myva.ae</div>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/#contact">Contact</a>
+          <a href="/delete-account/">Delete account</a>
+          <a href="mailto:support@myva.ae">Support</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

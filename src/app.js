@@ -56,6 +56,9 @@ app.get('/media/exercises/uploads/:exerciseId/:filename', (req, res, next) => {
 });
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.get(['/privacy', '/privacy/', '/privacy-policy'], (_req, res) => {
+  res.redirect(301, '/privacy-policy/');
+});
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { explorer: true }));
 app.get('/api/openapi.json', (_req, res) => res.json(swaggerSpec));
 app.use('/api/v1', routes);

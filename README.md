@@ -49,6 +49,7 @@ node scripts/test-all-apis.js http://127.0.0.1:43125/api/v1
 ```
 
 - Website: http://127.0.0.1:43125/ (live: https://myva.ae/)
+- Privacy Policy: http://127.0.0.1:43125/privacy-policy/ (live: https://myva.ae/privacy-policy/)
 - Admin panel: http://127.0.0.1:43125/admin/ (live: https://myva.ae/admin/)
 - Developers / API explorer: http://127.0.0.1:43125/developers/
 - Swagger: http://127.0.0.1:43125/api/docs
