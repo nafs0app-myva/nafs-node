@@ -1,0 +1,62 @@
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border: 1px solid var(--line, rgba(238, 247, 243, 0.14));
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted, #a7c4bb);
+  border-radius: 999px;
+  padding: 0.38rem 0.7rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--accent, #f0c27a);
+  color: var(--accent-ink, #13201c);
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--accent, #f0c27a);
+  outline-offset: 2px;
+}
+
+html[lang="ar"] body,
+html[lang="ar"] button,
+html[lang="ar"] input,
+html[lang="ar"] textarea,
+html[lang="ar"] select {
+  font-family: "IBM Plex Sans Arabic", "Source Sans 3", sans-serif;
+}
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] .brand,
+html[lang="ar"] .nav-brand,
+html[lang="ar"] .section-title,
+html[lang="ar"] .path h3 {
+  font-family: "IBM Plex Sans Arabic", Fraunces, sans-serif;
+  letter-spacing: 0;
+}
+html[dir="rtl"] .panel ul,
+html[dir="rtl"] .panel ol {
+  padding-left: 0;
+  padding-right: 1.15rem;
+}
+html[dir="rtl"] .hero-copy,
+html[dir="rtl"] .section-title,
+html[dir="rtl"] .section-lead,
+html[dir="rtl"] .lead {
+  text-align: right;
+}
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+  text-align: right;
+}

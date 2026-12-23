@@ -19,9 +19,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/site-lang.css" />
     <style>
       :root {
         --bg-deep: #061411;
@@ -91,6 +92,11 @@
         padding: 0.55rem 0.95rem;
         border-radius: 999px;
         font-weight: 600;
+      }
+      .nav-end {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
       }
       @media (max-width: 720px) {
         .nav-links a:not(.nav-cta) { display: none; }
@@ -406,18 +412,24 @@
   <body>
     <header class="nav">
       <div class="wrap nav-inner">
-        <a class="nav-brand" href="/">Nafs</a>
-        <nav class="nav-links" aria-label="Primary">
-          <a href="#care">Care</a>
-          <a href="#paths">For you</a>
-          <a href="#contact">Contact</a>
-          <a class="nav-cta" href="#contact">Get started</a>
-        </nav>
+        <a class="nav-brand" href="/" data-i18n="brand">Nafs</a>
+        <div class="nav-end">
+          <nav class="nav-links" aria-label="Primary">
+            <a href="#care" data-i18n="nav.care">Care</a>
+            <a href="#paths" data-i18n="nav.paths">For you</a>
+            <a href="#contact" data-i18n="nav.contact">Contact</a>
+            <a class="nav-cta" href="#contact" data-i18n="nav.cta">Get started</a>
+          </nav>
+          <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="lang.label">
+            <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+            <button type="button" data-set-lang="ar" aria-pressed="false">العربية</button>
+          </div>
+        </div>
       </div>
     </header>
 
     <main>
-      <section class="hero" aria-label="Introduction">
+      <section class="hero" aria-label="Introduction" data-i18n-aria="hero.aria">
         <div class="hero-media" aria-hidden="true">
           <img
             src="/media/site/hero.jpg"
@@ -429,14 +441,14 @@
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
         <div class="wrap hero-copy">
-          <p class="brand">Nafs</p>
-          <h1>Care for the self, with room to breathe.</h1>
-          <p class="lead">
+          <p class="brand" data-i18n="brand">Nafs</p>
+          <h1 data-i18n="hero.title">Care for the self, with room to breathe.</h1>
+          <p class="lead" data-i18n="hero.lead">
             Trusted consultants, daily mood tools, and private sessions — built for life in the UAE.
           </p>
           <div class="cta-row">
-            <a class="btn" href="#contact">Talk to Nafs</a>
-            <a class="btn ghost" href="#paths">I’m a consultant</a>
+            <a class="btn" href="#contact" data-i18n="hero.talk">Talk to Nafs</a>
+            <a class="btn ghost" href="#paths" data-i18n="hero.consultant">I’m a consultant</a>
           </div>
         </div>
       </section>
@@ -444,63 +456,63 @@
       <section id="care">
         <div class="wrap split">
           <div>
-            <p class="section-kicker">How care works</p>
-            <h2 class="section-title">A quieter path to feeling steady.</h2>
-            <p class="section-lead">
+            <p class="section-kicker" data-i18n="care.kicker">How care works</p>
+            <h2 class="section-title" data-i18n="care.title">A quieter path to feeling steady.</h2>
+            <p class="section-lead" data-i18n="care.lead">
               Nafs brings counselling, check-ins, and guided exercises into one calm place —
               so support is close when you need it, not only when things feel urgent.
             </p>
             <div class="steps">
               <article class="step">
                 <div>
-                  <h3>Share what you need</h3>
-                  <p>Tell us your goals, language, and the kind of consultant who feels right.</p>
+                  <h3 data-i18n="care.s1.title">Share what you need</h3>
+                  <p data-i18n="care.s1.body">Tell us your goals, language, and the kind of consultant who feels right.</p>
                 </div>
               </article>
               <article class="step">
                 <div>
-                  <h3>Meet a vetted consultant</h3>
-                  <p>Book private video sessions with licensed therapists reviewed by our team.</p>
+                  <h3 data-i18n="care.s2.title">Meet a vetted consultant</h3>
+                  <p data-i18n="care.s2.body">Book private video sessions with licensed therapists reviewed by our team.</p>
                 </div>
               </article>
               <article class="step">
                 <div>
-                  <h3>Keep a gentle daily rhythm</h3>
-                  <p>Mood check-ins, journaling, and short exercises stay with you between sessions.</p>
+                  <h3 data-i18n="care.s3.title">Keep a gentle daily rhythm</h3>
+                  <p data-i18n="care.s3.body">Mood check-ins, journaling, and short exercises stay with you between sessions.</p>
                 </div>
               </article>
             </div>
           </div>
           <div class="visual">
-            <img src="/media/site/session.jpg" alt="Quiet table set for a reflective pause" width="1024" height="768" loading="lazy" />
+            <img src="/media/site/session.jpg" alt="Quiet table set for a reflective pause" data-i18n-alt="care.alt" width="1024" height="768" loading="lazy" />
           </div>
         </div>
       </section>
 
       <section class="paths" id="paths">
         <div class="wrap">
-          <p class="section-kicker">Two doors in</p>
-          <h2 class="section-title">Whether you seek care or offer it.</h2>
+          <p class="section-kicker" data-i18n="paths.kicker">Two doors in</p>
+          <h2 class="section-title" data-i18n="paths.title">Whether you seek care or offer it.</h2>
           <div class="path-grid">
             <div class="path">
-              <h3>For clients</h3>
-              <p>Private support that fits around work, family, and the pace of Gulf life.</p>
+              <h3 data-i18n="paths.client.title">For clients</h3>
+              <p data-i18n="paths.client.body">Private support that fits around work, family, and the pace of Gulf life.</p>
               <ul>
-                <li>Browse specialists by language and focus</li>
-                <li>Book and join secure video sessions</li>
-                <li>Track mood, journal, and follow your plan</li>
+                <li data-i18n="paths.client.1">Browse specialists by language and focus</li>
+                <li data-i18n="paths.client.2">Book and join secure video sessions</li>
+                <li data-i18n="paths.client.3">Track mood, journal, and follow your plan</li>
               </ul>
-              <a class="btn" href="#contact">Request client access</a>
+              <a class="btn" href="#contact" data-i18n="paths.client.cta">Request client access</a>
             </div>
             <div class="path">
-              <h3>For consultants</h3>
-              <p>A focused practice space for therapists who want clear schedules and clients ready to engage.</p>
+              <h3 data-i18n="paths.consultant.title">For consultants</h3>
+              <p data-i18n="paths.consultant.body">A focused practice space for therapists who want clear schedules and clients ready to engage.</p>
               <ul>
-                <li>Submit credentials for review</li>
-                <li>Set availability, fees, and session notes</li>
-                <li>Manage clients, wallet, and chat in one place</li>
+                <li data-i18n="paths.consultant.1">Submit credentials for review</li>
+                <li data-i18n="paths.consultant.2">Set availability, fees, and session notes</li>
+                <li data-i18n="paths.consultant.3">Manage clients, wallet, and chat in one place</li>
               </ul>
-              <a class="btn ghost" href="#contact">Apply as a consultant</a>
+              <a class="btn ghost" href="#contact" data-i18n="paths.consultant.cta">Apply as a consultant</a>
             </div>
           </div>
         </div>
@@ -508,17 +520,17 @@
 
       <section class="contact" id="contact">
         <div class="wrap">
-          <p class="section-kicker">Get started</p>
-          <h2 class="section-title">Tell us how we can help.</h2>
-          <p class="section-lead">
+          <p class="section-kicker" data-i18n="contact.kicker">Get started</p>
+          <h2 class="section-title" data-i18n="contact.title">Tell us how we can help.</h2>
+          <p class="section-lead" data-i18n="contact.lead">
             Leave a note and the Nafs team will reply — usually within a day. Prefer Arabic? Write in either language.
           </p>
           <div class="contact-panel">
             <div>
-              <p class="section-lead" style="margin-bottom: 1rem;">
+              <p class="section-lead" style="margin-bottom: 1rem;" data-i18n-html="contact.note">
                 <span class="ar">نفس</span> — care rooted in presence, privacy, and respect.
               </p>
-              <p class="section-lead">
+              <p class="section-lead" data-i18n-html="contact.meta">
                 Email: <a href="mailto:support@myva.ae">support@myva.ae</a><br />
                 Platform: myva.ae · UAE<br />
                 <a href="/privacy-policy/">Privacy Policy</a>
@@ -526,26 +538,26 @@
             </div>
             <form id="contact-form" novalidate>
               <label>
-                Name
-                <input name="name" autocomplete="name" required maxlength="120" placeholder="Your name" />
+                <span data-i18n="contact.name">Name</span>
+                <input name="name" autocomplete="name" required maxlength="120" placeholder="Your name" data-i18n-placeholder="contact.name.ph" />
               </label>
               <label>
-                Email
+                <span data-i18n="contact.email">Email</span>
                 <input name="email" type="email" autocomplete="email" required maxlength="190" placeholder="you@email.com" />
               </label>
               <label>
-                I am
+                <span data-i18n="contact.role">I am</span>
                 <select name="subject" required>
-                  <option value="Client access">Looking for care (client)</option>
-                  <option value="Consultant application">Joining as a consultant</option>
-                  <option value="General question">Something else</option>
+                  <option value="Client access" data-i18n="contact.role.client">Looking for care (client)</option>
+                  <option value="Consultant application" data-i18n="contact.role.consultant">Joining as a consultant</option>
+                  <option value="General question" data-i18n="contact.role.other">Something else</option>
                 </select>
               </label>
               <label>
-                Message
-                <textarea name="message" rows="4" required maxlength="4000" placeholder="A few lines about what you need…"></textarea>
+                <span data-i18n="contact.message">Message</span>
+                <textarea name="message" rows="4" required maxlength="4000" placeholder="A few lines about what you need…" data-i18n-placeholder="contact.message.ph"></textarea>
               </label>
-              <button class="btn" type="submit" id="contact-btn">Send message</button>
+              <button class="btn" type="submit" id="contact-btn" data-i18n="contact.send">Send message</button>
               <p class="form-note" id="contact-note" aria-live="polite"></p>
             </form>
           </div>
@@ -557,12 +569,12 @@
       <div class="wrap footer-inner">
         <div>© <span id="year"></span> Nafs · myva.ae</div>
         <div class="footer-links">
-          <a href="/privacy-policy/">Privacy Policy</a>
-          <a href="/delete-account/">Delete account</a>
-          <a href="/admin/">Admin</a>
-          <a href="/api/docs">API docs</a>
-          <a href="/developers/">Developers</a>
-          <a href="/api/v1/health">Status</a>
+          <a href="/privacy-policy/" data-i18n="footer.privacy">Privacy Policy</a>
+          <a href="/delete-account/" data-i18n="footer.delete">Delete account</a>
+          <a href="/admin/" data-i18n="footer.admin">Admin</a>
+          <a href="/api/docs" data-i18n="footer.docs">API docs</a>
+          <a href="/developers/" data-i18n="footer.dev">Developers</a>
+          <a href="/api/v1/health" data-i18n="footer.status">Status</a>
         </div>
       </div>
     </footer>
@@ -611,16 +623,18 @@
           if (!res.ok || json.success === false) {
             throw new Error(json.message || 'Could not send message');
           }
-          note.textContent = 'Message sent. We’ll be in touch soon.';
+          note.textContent = window.NafsLang.t('contact.ok', 'Message sent. We’ll be in touch soon.');
           note.classList.add('ok');
           form.reset();
         } catch (err) {
-          note.textContent = err.message || 'Something went wrong. Email support@myva.ae instead.';
+          note.textContent = err.message || window.NafsLang.t('contact.err', 'Something went wrong. Email support@myva.ae instead.');
           note.classList.add('err');
         } finally {
           btn.disabled = false;
         }
       });
     </script>
+    <script src="/i18n-home.js"></script>
+    <script src="/site-lang.js"></script>
   </body>
 </html>
